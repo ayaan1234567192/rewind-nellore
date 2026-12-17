@@ -62,7 +62,7 @@ performing live, photographed by Daniele Dalledonne and licensed under
 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/); this crop is
 shared under the same license. Original photo pages:
 
-- Vibe Coding: https://www.pexels.com/photo/diverse-group-learning-programming-in-computer-lab-30879378/
+- UI/UX Design: https://www.pexels.com/photo/diverse-group-learning-programming-in-computer-lab-30879378/
 - CTF: https://www.pexels.com/photo/hacker-coding-on-multiple-monitors-at-night-34258667/
 - Rapid Fire: https://www.pexels.com/photo/student-taking-exam-in-classroom-setting-31115182/
 - SQL: Break the Query: https://www.pexels.com/photo/a-man-looking-at-a-computer-screen-with-data-6963944/
