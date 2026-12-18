@@ -6,7 +6,7 @@ import {
   validateEventSelection,
   type EventSelection,
 } from "@/lib/registration";
-import { getGoogleFormUrl, getUpiQrUrl } from "@/components/rewind/site-config";
+import { getGoogleFormUrl, GOOGLE_FORM_URL } from "@/components/rewind/site-config";
 
 const emptySelection: EventSelection = {
   technicalEventIds: [],
@@ -58,6 +58,13 @@ describe("event selection and pricing", () => {
 });
 
 describe("registration configuration", () => {
+  it("uses the supplied Google Form URL by default", () => {
+    expect(getGoogleFormUrl()).toBe(
+      "https://docs.google.com/forms/d/e/1FAIpQLSeiee42WrQWkVa-xdhuSRFODBpcQYOY9-Dhb8Ntyw1XjdO1cA/viewform?usp=publish-editor",
+    );
+    expect(getGoogleFormUrl(GOOGLE_FORM_URL)).toBe(GOOGLE_FORM_URL);
+  });
+
   it("accepts HTTPS Google Forms URLs and rejects malformed or unrelated URLs", () => {
     expect(getGoogleFormUrl("https://docs.google.com/forms/d/e/example/viewform")).toBe(
       "https://docs.google.com/forms/d/e/example/viewform",
@@ -66,12 +73,5 @@ describe("registration configuration", () => {
     expect(getGoogleFormUrl("http://docs.google.com/forms/example")).toBeNull();
     expect(getGoogleFormUrl("https://docs.google.com.evil.example/forms")).toBeNull();
     expect(getGoogleFormUrl("not-a-url")).toBeNull();
-  });
-
-  it("accepts a safe HTTPS or same-origin QR image URL only", () => {
-    expect(getUpiQrUrl("/images/rewind-upi-qr.png")).toBe("/images/rewind-upi-qr.png");
-    expect(getUpiQrUrl("https://payments.example/qr.png")).toBe("https://payments.example/qr.png");
-    expect(getUpiQrUrl("http://payments.example/qr.png")).toBeNull();
-    expect(getUpiQrUrl("//payments.example/qr.png")).toBeNull();
   });
 });

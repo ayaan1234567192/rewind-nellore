@@ -84,12 +84,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "REWIND 2K26 | Narayana Engineering College, Nellore" },
       {
         name: "description",
-        content: "Play it. Relive it. Rewind it! A two-day celebration at Narayana Engineering College, Nellore.",
+        content:
+          "Play it. Relive it. Rewind it! A two-day celebration at Narayana Engineering College, Nellore.",
       },
       { property: "og:title", content: "REWIND 2K26 | Narayana Engineering College, Nellore" },
       {
         property: "og:description",
-        content: "Play it. Relive it. Rewind it! A two-day celebration at Narayana Engineering College, Nellore.",
+        content:
+          "Play it. Relive it. Rewind it! A two-day celebration at Narayana Engineering College, Nellore.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -104,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&family=DM+Sans:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],

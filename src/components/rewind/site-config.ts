@@ -1,9 +1,10 @@
 export const REGISTRATION_FEE_PER_EVENT = 100;
 
+export const GOOGLE_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSeiee42WrQWkVa-xdhuSRFODBpcQYOY9-Dhb8Ntyw1XjdO1cA/viewform?usp=publish-editor";
+
 export const registrationConfig = {
-  googleFormUrl: import.meta.env["VITE_GOOGLE_FORM_URL"]?.trim() ?? "",
-  upiId: import.meta.env["VITE_UPI_ID"]?.trim() ?? "",
-  upiQrUrl: import.meta.env["VITE_UPI_QR_URL"]?.trim() ?? "",
+  googleFormUrl: GOOGLE_FORM_URL,
 };
 
 export function getGoogleFormUrl(value = registrationConfig.googleFormUrl): string | null {
@@ -20,16 +21,6 @@ export function getGoogleFormUrl(value = registrationConfig.googleFormUrl): stri
   }
 
   return null;
-}
-
-export function getUpiQrUrl(value = registrationConfig.upiQrUrl): string | null {
-  if (value.startsWith("/") && !value.startsWith("//")) return value;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.href : null;
-  } catch {
-    return null;
-  }
 }
 
 export const contactConfig = {

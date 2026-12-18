@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useState,
-  type MouseEvent,
-  type PropsWithChildren,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type PropsWithChildren, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowDown,
@@ -31,24 +25,17 @@ import { nonTechEvents, reasonsToAttend, techEvents, type EventItem } from "./ev
 import {
   contactConfig,
   getGoogleFormUrl,
-  getUpiQrUrl,
-  registrationConfig,
   REGISTRATION_FEE_PER_EVENT,
   socialLinks,
 } from "./site-config";
-import {
-  calculateRegistrationFee,
-  updateEventSelection,
-  type EventSelection,
-} from "@/lib/registration";
 
 const eventStart = new Date("2026-12-29T00:00:00+05:30").getTime();
 
 const navigation = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Tech Events", href: "#tech-events" },
-  { label: "Non-Tech Events", href: "#non-tech-events" },
+  { label: "Tech events", href: "#tech-events" },
+  { label: "Non-tech events", href: "#non-tech-events" },
   { label: "Pricing", href: "#pricing" },
   { label: "Register", href: "#register" },
   { label: "Contact", href: "#contact" },
@@ -59,12 +46,6 @@ const zeroCountdown: CountdownParts = {
   hours: 0,
   minutes: 0,
   seconds: 0,
-};
-
-const allEvents = [...techEvents, ...nonTechEvents];
-const emptySelection: EventSelection = {
-  technicalEventIds: [],
-  nonTechnicalEventIds: [],
 };
 
 const moneyFormatter = new Intl.NumberFormat("en-IN", {
@@ -79,19 +60,21 @@ function Reveal({
   delay = 0,
 }: PropsWithChildren<{ className?: string; delay?: number }>) {
   const reducedMotion = useReducedMotion();
-  const animationProps = reducedMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 24 },
-        whileInView: { opacity: 1, y: 0 },
-      };
+  const animationProps = {
+    initial: { opacity: 0, y: 24 },
+    whileInView: { opacity: 1, y: 0 },
+  };
 
   return (
     <motion.div
       className={className}
       {...animationProps}
       viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.72, delay, ease: "easeOut" }}
+      transition={{
+        duration: reducedMotion ? 0 : 0.72,
+        delay: reducedMotion ? 0 : delay,
+        ease: "easeOut",
+      }}
     >
       {children}
     </motion.div>
@@ -130,18 +113,16 @@ function BrandLockup() {
 function RegistrationAction({
   className,
   children,
-  hasTechnicalEvent,
   onUnavailable,
   onClick,
 }: {
   className: string;
   children: ReactNode;
-  hasTechnicalEvent: boolean;
   onUnavailable: (message: string) => void;
   onClick?: () => void;
 }) {
   const formUrl = getGoogleFormUrl();
-  if (formUrl && hasTechnicalEvent) {
+  if (formUrl) {
     return (
       <a
         className={className}
@@ -155,9 +136,8 @@ function RegistrationAction({
     );
   }
 
-  const message = formUrl
-    ? "Select exactly one technical event before opening the registration form."
-    : "Google Forms registration is not configured. Set VITE_GOOGLE_FORM_URL to the organizer's published Google Form link.";
+  const message =
+    "Google Forms registration is unavailable. Check the URL in src/components/rewind/site-config.ts.";
 
   return (
     <button
@@ -175,22 +155,11 @@ function RegistrationAction({
 }
 
 function SiteHeader({
-  onCategoryNavigate,
-  hasTechnicalEvent,
   onRegistrationUnavailable,
 }: {
-  onCategoryNavigate: (href: string) => void;
-  hasTechnicalEvent: boolean;
   onRegistrationUnavailable: (message: string) => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const handleNavigationClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href === "#tech-events" || href === "#non-tech-events") {
-      event.preventDefault();
-      setMenuOpen(false);
-      onCategoryNavigate(href);
-    }
-  };
 
   return (
     <header className="site-header">
@@ -200,22 +169,16 @@ function SiteHeader({
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
           {navigation.map((item) =>
-            item.label === "Register" ? (
+            item.href === "#register" ? (
               <RegistrationAction
                 className="nav-link nav-link--register"
-                hasTechnicalEvent={hasTechnicalEvent}
                 onUnavailable={onRegistrationUnavailable}
                 key={item.label}
               >
                 {item.label}
               </RegistrationAction>
             ) : (
-              <a
-                className="nav-link"
-                href={item.href}
-                key={item.label}
-                onClick={(event) => handleNavigationClick(event, item.href)}
-              >
+              <a className="nav-link" href={item.href} key={item.label}>
                 {item.label}
               </a>
             ),
@@ -244,10 +207,9 @@ function SiteHeader({
             transition={{ duration: 0.22, ease: "easeOut" }}
           >
             {navigation.map((item, index) =>
-              item.label === "Register" ? (
+              item.href === "#register" ? (
                 <RegistrationAction
                   className="mobile-nav__link mobile-nav__link--register"
-                  hasTechnicalEvent={hasTechnicalEvent}
                   onUnavailable={onRegistrationUnavailable}
                   onClick={() => setMenuOpen(false)}
                   key={item.label}
@@ -259,10 +221,7 @@ function SiteHeader({
                 <a
                   href={item.href}
                   key={item.label}
-                  onClick={(event) => {
-                    setMenuOpen(false);
-                    handleNavigationClick(event, item.href);
-                  }}
+                  onClick={() => setMenuOpen(false)}
                   className="mobile-nav__link"
                 >
                   <span>{item.label}</span>
@@ -278,32 +237,24 @@ function SiteHeader({
 }
 
 function Hero({
-  hasTechnicalEvent,
   onRegistrationUnavailable,
 }: {
-  hasTechnicalEvent: boolean;
   onRegistrationUnavailable: (message: string) => void;
 }) {
   const reducedMotion = useReducedMotion();
 
   return (
     <section className="hero-section" id="home" aria-labelledby="hero-title">
-      <img
-        className="hero-image"
-        src="/rewind-hero.webp"
-        alt=""
-        fetchPriority="high"
-        decoding="async"
-      />
-      <div className="hero-veil" aria-hidden="true" />
-      <div className="hero-film-edge hero-film-edge--left" aria-hidden="true" />
-      <div className="hero-film-edge hero-film-edge--right" aria-hidden="true" />
-      <div className="hero-grain" aria-hidden="true" />
+      <div className="hero-background" aria-hidden="true" />
       <motion.div
         className="hero-content page-container"
-        initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: "easeOut", delay: reducedMotion ? 0 : 0.12 }}
+        transition={{
+          duration: reducedMotion ? 0 : 0.9,
+          ease: "easeOut",
+          delay: reducedMotion ? 0 : 0.12,
+        }}
       >
         <div className="hero-overline">
           <span className="hero-overline__rule" />
@@ -331,17 +282,12 @@ function Hero({
           </a>
           <RegistrationAction
             className="button button--outline"
-            hasTechnicalEvent={hasTechnicalEvent}
             onUnavailable={onRegistrationUnavailable}
           >
             Register now <ArrowUpRight size={16} aria-hidden="true" />
           </RegistrationAction>
         </div>
       </motion.div>
-      <div className="hero-side-note" aria-hidden="true">
-        <span>THE ANNUAL COLLEGE FEST</span>
-        <span>12° 53′ N · 79° 08′ E</span>
-      </div>
       <a className="hero-scroll" href="#about" aria-label="Scroll to about REWIND 2K26">
         <span>Scroll to discover</span>
         <span className="hero-scroll__line">
@@ -435,13 +381,21 @@ function AboutSection({ onCategoryNavigate }: { onCategoryNavigate: (href: strin
               <span>EST. 2026</span>
             </div>
             <div className="about-poster__art" aria-hidden="true">
-              <div className="about-poster__orbit about-poster__orbit--one" />
-              <div className="about-poster__orbit about-poster__orbit--two" />
-              <div className="about-poster__disc">
-                <Rewind size={42} strokeWidth={1.3} />
+              <div className="about-poster__photo about-poster__photo--tech">
+                <img src="/events/ctf.jpg" alt="" width="900" height="600" loading="lazy" />
               </div>
-              <div className="about-poster__spark about-poster__spark--one" />
-              <div className="about-poster__spark about-poster__spark--two" />
+              <div className="about-poster__photo about-poster__photo--sport">
+                <img
+                  src="/events/sports-tfi-quiz.jpg"
+                  alt=""
+                  width="900"
+                  height="600"
+                  loading="lazy"
+                />
+              </div>
+              <div className="about-poster__photo about-poster__photo--spot">
+                <img src="/events/spot-events.jpg" alt="" width="900" height="600" loading="lazy" />
+              </div>
             </div>
             <div className="about-poster__word">
               PLAY IT
@@ -467,16 +421,14 @@ function AboutSection({ onCategoryNavigate }: { onCategoryNavigate: (href: strin
 
 function EventCard({
   item,
-  selected,
   onOpen,
-  onSelect,
   delay,
+  onRegistrationUnavailable,
 }: {
   item: EventItem;
-  selected: boolean;
   onOpen: (item: EventItem) => void;
-  onSelect: (item: EventItem) => void;
   delay: number;
+  onRegistrationUnavailable: (message: string) => void;
 }) {
   return (
     <Reveal className="event-card-reveal" delay={delay}>
@@ -505,7 +457,7 @@ function EventCard({
           {item.subtitle && <p className="event-card__subtitle">{item.subtitle}</p>}
           <p className="event-card__description">{item.description}</p>
           <div className="event-card__price">
-            <span>ENTRY / EVENT</span>
+            <span>FEE / EVENT</span>
             <strong>{moneyFormatter.format(REGISTRATION_FEE_PER_EVENT)}</strong>
           </div>
         </div>
@@ -520,16 +472,12 @@ function EventCard({
             <span>Explore details</span>
             <ArrowUpRight size={17} aria-hidden="true" />
           </button>
-          <button
-            className={
-              selected ? "event-card__select event-card__select--selected" : "event-card__select"
-            }
-            type="button"
-            aria-pressed={selected}
-            onClick={() => onSelect(item)}
+          <RegistrationAction
+            className="event-card__select"
+            onUnavailable={onRegistrationUnavailable}
           >
-            {selected ? "Selected" : item.family === "TECH EVENT" ? "Select event" : "Add optional"}
-          </button>
+            Register now <ArrowUpRight size={14} aria-hidden="true" />
+          </RegistrationAction>
         </div>
       </article>
     </Reveal>
@@ -538,14 +486,12 @@ function EventCard({
 
 function EventsSection({
   onOpen,
-  selection,
-  onSelect,
+  onRegistrationUnavailable,
   filter,
   onFilterChange,
 }: {
   onOpen: (item: EventItem) => void;
-  selection: EventSelection;
-  onSelect: (item: EventItem) => void;
+  onRegistrationUnavailable: (message: string) => void;
   filter: "all" | "tech" | "non-tech";
   onFilterChange: (filter: "all" | "tech" | "non-tech") => void;
 }) {
@@ -596,10 +542,9 @@ function EventsSection({
                 <EventCard
                   key={item.id}
                   item={item}
-                  selected={selection.technicalEventIds.includes(item.id)}
                   onOpen={onOpen}
-                  onSelect={onSelect}
                   delay={index * 0.06}
+                  onRegistrationUnavailable={onRegistrationUnavailable}
                 />
               ))}
             </div>
@@ -623,10 +568,9 @@ function EventsSection({
                 <EventCard
                   key={item.id}
                   item={item}
-                  selected={selection.nonTechnicalEventIds.includes(item.id)}
                   onOpen={onOpen}
-                  onSelect={onSelect}
                   delay={index * 0.06}
+                  onRegistrationUnavailable={onRegistrationUnavailable}
                 />
               ))}
             </div>
@@ -786,31 +730,17 @@ function ExperienceSection() {
 }
 
 function RegisterSection({
-  selection,
   onRegistrationUnavailable,
 }: {
-  selection: EventSelection;
   onRegistrationUnavailable: (message: string) => void;
 }) {
-  const selectedTechnical = allEvents.find((item) => selection.technicalEventIds.includes(item.id));
-  const selectedNonTechnical = allEvents.find((item) =>
-    selection.nonTechnicalEventIds.includes(item.id),
-  );
-  const fee = calculateRegistrationFee(selection);
-  const qrUrl = getUpiQrUrl();
-  const hasTechnicalEvent = selection.technicalEventIds.length === 1;
-  const hasPaymentDetails = Boolean(registrationConfig.upiId || qrUrl);
-
   return (
     <section className="register-section" id="register">
-      <div className="register-section__film" aria-hidden="true">
-        <Film size={54} strokeWidth={1} />
-      </div>
       <div className="page-container register-layout">
         <Reveal className="register-copy">
           <span className="eyebrow eyebrow--cream">
             <span className="eyebrow__dot" />
-            Your registration journey
+            Registration
           </span>
           <h2>
             YOUR NEXT
@@ -820,8 +750,8 @@ function RegisterSection({
             MEMORY STARTS HERE.
           </h2>
           <p>
-            Choose one technical event and optionally add one non-technical event. Pay the displayed
-            amount, then submit your details through the official Google Form.
+            Find the events that feel like you. Registration is individual, with a fee of ₹100 per
+            event.
           </p>
         </Reveal>
         <Reveal className="register-side" delay={0.1}>
@@ -832,10 +762,9 @@ function RegisterSection({
           </div>
           <RegistrationAction
             className="button button--cream"
-            hasTechnicalEvent={hasTechnicalEvent}
             onUnavailable={onRegistrationUnavailable}
           >
-            Open Google Form <ArrowRight size={17} aria-hidden="true" />
+            Open registration form <ArrowRight size={17} aria-hidden="true" />
           </RegistrationAction>
           <span className="register-note">29 &amp; 30 December 2026 · Nellore</span>
         </Reveal>
@@ -844,107 +773,46 @@ function RegisterSection({
         <div className="registration-panel__heading">
           <span className="eyebrow">
             <span className="eyebrow__dot" />
-            Select · Pay · Submit
+            Simple &amp; individual
           </span>
-          <h3>REGISTRATION &amp; PRICING</h3>
+          <h3>ALL THE DETAILS, IN ONE PLACE.</h3>
           <p>
-            Your event selection and total are calculated in this browser; they are not sent to
-            Google Forms automatically.
+            The official Google Form handles registration and provides any payment instructions.
+            This website does not collect payment details.
           </p>
-        </div>
-        <div className="registration-progress" aria-label="Registration steps">
-          <span aria-current="step">
-            <b>01</b> Select events
-          </span>
-          <span>
-            <b>02</b> Pay by UPI
-          </span>
-          <span>
-            <b>03</b> Submit Google Form
-          </span>
         </div>
         <div className="registration-workflow">
           <section className="registration-selection" aria-labelledby="selection-title">
             <div className="registration-selection__heading">
-              <span className="eyebrow">Your selection</span>
-              <h4 id="selection-title">INDIVIDUAL REGISTRATION</h4>
+              <span className="eyebrow">Good to know</span>
+              <h4 id="selection-title">BEFORE YOU REGISTER</h4>
             </div>
             <div className="registration-selection__item">
-              <span>Required · 1 technical event</span>
-              <strong>{selectedTechnical?.title ?? "Choose one from Tech Events"}</strong>
+              <span>Participation</span>
+              <strong>Individual registration</strong>
             </div>
             <div className="registration-selection__item">
-              <span>Optional · maximum 1 non-technical event</span>
-              <strong>{selectedNonTechnical?.title ?? "No optional event selected"}</strong>
-            </div>
-            <div className="registration-total">
-              <span>
-                {hasTechnicalEvent
-                  ? `${selection.technicalEventIds.length + selection.nonTechnicalEventIds.length} event${fee === REGISTRATION_FEE_PER_EVENT ? "" : "s"} · ₹${REGISTRATION_FEE_PER_EVENT} each`
-                  : "Select one technical event to calculate your fee"}
-              </span>
-              <strong>{hasTechnicalEvent ? moneyFormatter.format(fee) : "—"}</strong>
+              <span>Registration fee</span>
+              <strong>{moneyFormatter.format(REGISTRATION_FEE_PER_EVENT)} per event</strong>
             </div>
             <p className="registration-selection__note">
-              A technical event is mandatory. You may choose zero or one non-technical event. Your
-              selected events must also be entered in the Google Form.
+              Select an event to see its description, participation information and available rules.
             </p>
-            <a className="registration-back-link" href="#tech-events">
-              Choose or change events <ArrowRight size={14} aria-hidden="true" />
-            </a>
           </section>
-          <section className="payment-instructions" aria-labelledby="payment-title">
-            <div className="payment-instructions__heading">
-              <span className="eyebrow">Payment instructions</span>
-              <h4 id="payment-title">PAY BY UPI</h4>
+          <section className="registration-form-card" aria-labelledby="registration-form-title">
+            <div className="registration-form-card__heading">
+              <span className="eyebrow">Official registration</span>
+              <h4 id="registration-form-title">CONTINUE WITH GOOGLE FORMS</h4>
             </div>
-            {hasPaymentDetails ? (
-              <div className="payment-details">
-                {registrationConfig.upiId && (
-                  <p className="payment-upi-id">
-                    <span>Organizer UPI ID</span>
-                    <strong>{registrationConfig.upiId}</strong>
-                  </p>
-                )}
-                {qrUrl && (
-                  <img
-                    className="payment-qr"
-                    src={qrUrl}
-                    alt="Organizer-provided UPI payment QR code"
-                    loading="lazy"
-                  />
-                )}
-              </div>
-            ) : (
-              <p className="payment-unconfigured" role="status">
-                Official UPI details are not configured yet. Ask the organizer for payment
-                instructions; do not send money to an unverified account.
-              </p>
-            )}
-            <ol className="payment-steps">
-              <li>
-                Pay the exact amount shown in your selection summary using only the organizer&apos;s
-                verified UPI details.
-              </li>
-              <li>
-                Keep the transaction ID / UTR and payment screenshot for your form submission.
-              </li>
-              <li>
-                In the Google Form, choose the same events, enter your UTR, and upload the
-                screenshot in its payment upload field.
-              </li>
-            </ol>
-            <p className="payment-verification">
-              Payment is not verified automatically. Organizers must manually verify each payment
-              and check for duplicate UTRs. Registration is subject to their confirmation; a
-              screenshot or UTR alone is not approval.
+            <p className="registration-form-card__copy">
+              The registration link opens in a new tab. Follow the event and payment instructions
+              provided by the organizers in the form.
             </p>
             <RegistrationAction
-              className="button button--primary payment-register"
-              hasTechnicalEvent={hasTechnicalEvent}
+              className="button button--primary registration-form-card__action"
               onUnavailable={onRegistrationUnavailable}
             >
-              Continue to Google Form <ArrowUpRight size={16} aria-hidden="true" />
+              Open Google Form <ArrowUpRight size={16} aria-hidden="true" />
             </RegistrationAction>
           </section>
         </div>
@@ -1023,11 +891,9 @@ function VenueSection() {
 
 function Footer({
   onCategoryNavigate,
-  hasTechnicalEvent,
   onRegistrationUnavailable,
 }: {
   onCategoryNavigate: (href: string) => void;
-  hasTechnicalEvent: boolean;
   onRegistrationUnavailable: (message: string) => void;
 }) {
   return (
@@ -1064,7 +930,7 @@ function Footer({
                 Non-tech events
               </a>
               <a href="#schedule">Two-day experience</a>
-              <a href="#pricing">Pricing &amp; payment</a>
+              <a href="#pricing">Registration &amp; fees</a>
             </nav>
           </div>
           <div className="footer-social">
@@ -1107,7 +973,6 @@ function Footer({
             </span>
             <RegistrationAction
               className="footer-register-link"
-              hasTechnicalEvent={hasTechnicalEvent}
               onUnavailable={onRegistrationUnavailable}
             >
               Open registration form <ArrowUpRight size={14} aria-hidden="true" />
@@ -1116,6 +981,20 @@ function Footer({
         </div>
         <div className="footer-bottom">
           <span>© 2026 REWIND 2K26 · Narayana Engineering College, Nellore</span>
+          <span className="footer-asset-credit" id="credits">
+            Hero car:{" "}
+            <a
+              href="https://vinish.dev/free-3d-models/muscle-cars"
+              target="_blank"
+              rel="noreferrer"
+            >
+              &quot;Muscle Hardtop&quot; by vinish.dev
+            </a>{" "}
+            (recolored and animated) ·{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+              CC BY 4.0
+            </a>
+          </span>
           <a href="#home">
             Back to the beginning <ArrowUpRight size={14} aria-hidden="true" />
           </a>
@@ -1161,10 +1040,8 @@ function BackToTop() {
 
 export function RewindPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
-  const [selection, setSelection] = useState<EventSelection>(emptySelection);
   const [registrationNotice, setRegistrationNotice] = useState<string | null>(null);
   const [eventFilter, setEventFilter] = useState<"all" | "tech" | "non-tech">("all");
-  const hasTechnicalEvent = selection.technicalEventIds.length === 1;
 
   const navigateToEventCategory = (href: string) => {
     setEventFilter(href === "#tech-events" ? "tech" : "non-tech");
@@ -1173,47 +1050,25 @@ export function RewindPage() {
     }, 0);
   };
 
-  const selectEvent = (item: EventItem) => {
-    const category = item.family === "TECH EVENT" ? "technical" : "non-technical";
-    setSelection((current) => updateEventSelection(current, item.id, category));
-  };
-
-  const selectEventFromDialog = (item: EventItem) => {
-    selectEvent(item);
-    setSelectedEvent(null);
-    window.setTimeout(() => {
-      document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
-    }, 0);
-  };
-
   return (
     <main>
-      <SiteHeader
-        onCategoryNavigate={navigateToEventCategory}
-        hasTechnicalEvent={hasTechnicalEvent}
-        onRegistrationUnavailable={setRegistrationNotice}
-      />
-      <Hero
-        hasTechnicalEvent={hasTechnicalEvent}
-        onRegistrationUnavailable={setRegistrationNotice}
-      />
+      <SiteHeader onRegistrationUnavailable={setRegistrationNotice} />
+      <Hero onRegistrationUnavailable={setRegistrationNotice} />
       <FilmRibbon />
       <AboutSection onCategoryNavigate={navigateToEventCategory} />
       <EventsSection
         onOpen={setSelectedEvent}
-        selection={selection}
-        onSelect={selectEvent}
+        onRegistrationUnavailable={setRegistrationNotice}
         filter={eventFilter}
         onFilterChange={setEventFilter}
       />
       <CountdownSection />
       <WhyAttendSection />
       <ExperienceSection />
-      <RegisterSection selection={selection} onRegistrationUnavailable={setRegistrationNotice} />
+      <RegisterSection onRegistrationUnavailable={setRegistrationNotice} />
       <VenueSection />
       <Footer
         onCategoryNavigate={navigateToEventCategory}
-        hasTechnicalEvent={hasTechnicalEvent}
         onRegistrationUnavailable={setRegistrationNotice}
       />
       <BackToTop />
@@ -1254,27 +1109,16 @@ export function RewindPage() {
               </div>
               <div className="event-dialog__note">
                 <CalendarDays size={18} aria-hidden="true" />
-                <span>29 &amp; 30 December 2026 · Narayana Engineering College, Nellore</span>
+                <span>
+                  ₹{REGISTRATION_FEE_PER_EVENT} per event · 29 &amp; 30 December 2026 · Narayana
+                  Engineering College, Nellore
+                </span>
               </div>
               <div className="event-dialog__actions">
-                <button
-                  className="button button--dark event-dialog__register"
-                  type="button"
-                  onClick={() => selectEventFromDialog(selectedEvent)}
-                >
-                  Select this event <ArrowRight size={16} aria-hidden="true" />
-                </button>
                 <RegistrationAction
                   className="button button--primary event-dialog__register"
-                  hasTechnicalEvent={
-                    selectedEvent.family === "TECH EVENT" ||
-                    selection.technicalEventIds.length === 1
-                  }
                   onUnavailable={setRegistrationNotice}
-                  onClick={() => {
-                    selectEvent(selectedEvent);
-                    setSelectedEvent(null);
-                  }}
+                  onClick={() => setSelectedEvent(null)}
                 >
                   Register for this event <ArrowUpRight size={16} aria-hidden="true" />
                 </RegistrationAction>

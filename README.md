@@ -25,28 +25,12 @@ npm run dev
 
 ## Google Forms registration
 
-Set `VITE_GOOGLE_FORM_URL` to the organizer-created Google Form URL in the local
-environment or deployment settings (see [.env.example](./.env.example)). Only
-HTTPS links hosted on `docs.google.com` or `forms.gle` are accepted. The form
-opens in a new tab; if the URL is missing or invalid, registration buttons show
-a configuration notice instead of navigating to a broken link.
-
-Create the form separately in Google Forms; the website does not create,
-prefill, or submit the form. Include full name, email, mobile, college,
-department, year, section, one required technical event, an optional
-non-technical event, payment transaction ID / UTR, and a payment screenshot
-upload field. The form should state that registration is individual, one
-technical event is mandatory, and at most one non-technical event may be
-selected. Link its responses to an organizer-managed Google Sheet.
-
-Set `VITE_UPI_ID` and `VITE_UPI_QR_URL` to official organizer-provided payment
-details. The site does not provide default payment credentials. Leave these
-blank until the organizer has verified the UPI ID and QR image. Selections and
-the ₹100/₹200 price calculation are local guidance only; students must select
-the same events in the Google Form, enter their UTR, and upload their payment
-screenshot there. Organizers must manually verify payment and check UTR
-duplicates. Google Forms does not enforce UTR uniqueness or automatically
-approve payments.
+The registration URL is centralized in
+`src/components/rewind/site-config.ts` and opens in a new tab from every
+registration button. Update `GOOGLE_FORM_URL` there if the organizer changes
+the form. All event registration and payment instructions stay in Google
+Forms; this website does not collect payment details or process payments.
+Registration is individual and costs ₹100 per event.
 
 Event descriptions, rules, participation notes, and coordinator details are
 editable placeholders in `src/components/rewind/event-data.ts`. Contact email,
@@ -70,3 +54,13 @@ shared under the same license. Original photo pages:
 - Dancing: https://commons.wikimedia.org/wiki/File:Michael_Jackson_(21219021471).jpg
 - Movies + Songs + Memes: https://www.pexels.com/photo/photo-of-people-watching-a-movie-in-a-movie-theater-7234291/
 - Spot Events: https://www.pexels.com/photo/a-group-of-people-playing-a-board-game-6218137/
+
+## Hero photograph
+
+The hero uses a locally hosted photograph by
+[Moses Malik Roldan on Unsplash](https://unsplash.com/photos/red-sports-car-with-headlights-on-in-darkness-8RBH1GD0VkI).
+It is available under the [Unsplash License](https://unsplash.com/license).
+The original is `public/images/rewind-hero-studio.jpg`; the desktop hero uses a
+wide burgundy composition made from that same photograph at
+`public/images/rewind-hero-cinematic.jpg`, and mobile uses a portrait
+composition at `public/images/rewind-hero-mobile.jpg`.
